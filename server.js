@@ -33,16 +33,16 @@ for (const p of possiblePaths) {
 }
 
 if (!serviceAccount) {
-  console.error('[Server] Error: service-account.json not found! Please place your Firebase service-account.json in the project root or android/app folder.');
+  console.error('❌ [Server] Error: service-account.json not found! Please place your Firebase service-account.json in the project root or android/app folder.');
 } else {
   // Initialize Firebase Admin
   try {
     admin.initializeApp({
       credential: admin.credential.cert(serviceAccount)
     });
-    console.log('[Server] Firebase Admin SDK initialized successfully!');
+    console.log('🔥 [Server] Firebase Admin SDK initialized successfully!');
   } catch (e) {
-    console.error('[Server] Error initializing Firebase Admin:', e.message);
+    console.error('❌ [Server] Error initializing Firebase Admin:', e.message);
   }
 }
 
@@ -86,7 +86,7 @@ const server = http.createServer((req, res) => {
         const message = {
           token: targetToken,
           notification: {
-            title: title,
+            title: `${type === 'marketing' ? '🔥 ' : type === 'transactional' ? '💳 ' : '⚙️ '}${title}`,
             body: body
           },
           data: {

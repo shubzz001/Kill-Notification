@@ -1,4 +1,44 @@
-/android
-/ios
-/node_modules
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.eslintcache
+
+# Android
+.gradle/
+local.properties
+android/app/build/
+android/build/
+android/local.properties
+android/app/local.properties
+android/.gradle/
+android/app/.gradle/
+
+# iOS
+ios/build/
+ios/Pods/
+ios/.xcode.env.local
+ios/DerivedData/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+
+# Expo
+.expo/
+web-build/
+
+# IDE / Editors
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Project-specific
 service-account.json

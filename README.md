@@ -29,6 +29,11 @@ npm start
 * **iOS:** `npm run ios`
 
 ---
+### 3. For server 
+```bash
+node server.js
+```
+
 
 ## ⚡ Handling Port Conflicts (Port 8081 busy)
 
