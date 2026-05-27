@@ -7,10 +7,8 @@ import {
   SafeAreaView,
   ActivityIndicator,
   TouchableOpacity,
-  TextInput,
   Platform,
   KeyboardAvoidingView,
-  Clipboard,
 } from 'react-native';
 import { useNotificationSettings } from '../hooks/useNotificationSettings';
 import { ToggleSwitch } from '../components/ToggleSwitch';
@@ -23,33 +21,25 @@ export const NotificationSettingsScreen: React.FC = () => {
     toggleGlobal,
     updateSubSetting,
     triggerSimulation,
+    triggerRealPush,
     fcmToken,
   } = useNotificationSettings();
 
   const [simulationStatus, setSimulationStatus] = useState<string | null>(null);
-  const [copyStatus, setCopyStatus] = useState<string | null>(null);
-
-  const copyToClipboard = () => {
-    if (fcmToken) {
-      Clipboard.setString(fcmToken);
-      setCopyStatus('✅ Token Copied!');
-      setTimeout(() => setCopyStatus(null), 2500);
-    }
-  };
+  const [realPushStatus, setRealPushStatus] = useState<string | null>(null);
 
   const runMockNotification = async (type: 'marketing' | 'transactional' | 'system') => {
-
     let title = 'Test Alert';
     let body = 'This is a test notification payload.';
 
     if (type === 'marketing') {
-      title = '🔥 Summer Sale Active!';
+      title = 'Summer Sale Active!';
       body = 'Get 50% off all modern UI design courses now!';
     } else if (type === 'transactional') {
-      title = '💳 Payment Successful';
+      title = 'Payment Successful';
       body = 'Your transaction for $24.99 has been processed.';
     } else {
-      title = '⚙️ System Maintenence';
+      title = 'System Maintenance';
       body = 'App standard servers restart in 10 minutes.';
     }
 
@@ -57,12 +47,39 @@ export const NotificationSettingsScreen: React.FC = () => {
     const result = await triggerSimulation(title, body, type);
 
     if (result.success) {
-      setSimulationStatus(`✅ Delivered successfully. Channel evaluation: ${result.evaluationReason}`);
+      setSimulationStatus(`Delivered successfully. Channel evaluation: ${result.evaluationReason}`);
     } else {
-      setSimulationStatus(`🚫 Blocked/Suppressed! Reason: ${result.evaluationReason}`);
+      setSimulationStatus(`Blocked/Suppressed! Reason: ${result.evaluationReason}`);
     }
 
     setTimeout(() => setSimulationStatus(null), 5000);
+  };
+
+  const runRealNotification = async (type: 'marketing' | 'transactional' | 'system') => {
+    let title = 'Real Push';
+    let body = 'This is a real push notification payload.';
+
+    if (type === 'marketing') {
+      title = 'Real Summer Sale!';
+      body = 'Get 50% off all modern UI design courses now via real FCM push!';
+    } else if (type === 'transactional') {
+      title = 'Real Payment Successful';
+      body = 'Your transaction for $24.99 has been fully processed and verified!';
+    } else {
+      title = 'Real System Maintenance';
+      body = 'All standard database shards restart in 10 minutes.';
+    }
+
+    setRealPushStatus(`Sending real-time ${type} push via FCM...`);
+    const result = await triggerRealPush(title, body, type);
+
+    if (result.success) {
+      setRealPushStatus(`Success: ${result.message}`);
+    } else {
+      setRealPushStatus(`Failed: ${result.message}`);
+    }
+
+    setTimeout(() => setRealPushStatus(null), 6000);
   };
 
   return (
@@ -90,7 +107,7 @@ export const NotificationSettingsScreen: React.FC = () => {
 
           {error && (
             <View style={styles.errorContainer}>
-              <Text style={styles.errorText}>⚠️ {error}</Text>
+              <Text style={styles.errorText}>Error: {error}</Text>
             </View>
           )}
 
@@ -107,7 +124,7 @@ export const NotificationSettingsScreen: React.FC = () => {
             {!settings.isEnabled && (
               <View style={styles.warningBadge}>
                 <Text style={styles.warningBadgeText}>
-                  🚫 ALL NOTIFICATIONS ARE CURRENTLY KILLED
+                  ALL NOTIFICATIONS ARE CURRENTLY KILLED
                 </Text>
               </View>
             )}
@@ -134,45 +151,50 @@ export const NotificationSettingsScreen: React.FC = () => {
             />
           </View>
 
-          {/* FIREBASE FCM TOKEN REGISTRATION CARD */}
+          {/* REAL TIME FCM TESTER CARD */}
           <View style={styles.tokenCard}>
-            <Text style={styles.tokenTitle}>🔑 Firebase FCM Target Token</Text>
+            <Text style={[styles.tokenTitle, { color: '#EC4899' }]}>Direct Real-Time Push Dispatcher</Text>
             <Text style={styles.tokenSubtitle}>
-              To send real push notifications from your Firebase console, copy this registration token for your device:
+              Dispatch a real-time push alert over the Google FCM network to this device! Just click a button below to trigger it instantly:
             </Text>
 
-            <View style={styles.tokenInputContainer}>
-              <TextInput
-                style={styles.tokenText}
-                value={fcmToken || 'Fetching FCM Token from Firebase...'}
-                editable={true}
-                selectTextOnFocus={true}
-                showSoftInputOnFocus={false}
-                multiline={true}
-                scrollEnabled={false}
-              />
+            <View style={[styles.simulationButtonsRow, { marginTop: 6 }]}>
+              <TouchableOpacity
+                style={[styles.simButton, { backgroundColor: '#EC4899' }]}
+                onPress={() => runRealNotification('marketing')}
+                disabled={!fcmToken}
+              >
+                <Text style={styles.simButtonText}>Send Real Marketing</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.simButton, { backgroundColor: '#10B981' }]}
+                onPress={() => runRealNotification('transactional')}
+                disabled={!fcmToken}
+              >
+                <Text style={styles.simButtonText}>Send Real Transaction</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.simButton, { backgroundColor: '#3B82F6' }]}
+                onPress={() => runRealNotification('system')}
+                disabled={!fcmToken}
+              >
+                <Text style={styles.simButtonText}>Send Real System</Text>
+              </TouchableOpacity>
             </View>
 
-            <TouchableOpacity
-              style={[
-                styles.copyButton,
-                copyStatus ? styles.copyButtonActive : null
-              ]}
-              onPress={copyToClipboard}
-              disabled={!fcmToken}
-            >
-              <Text style={styles.copyButtonText}>
-                {copyStatus || '⚡ Copy Token to Clipboard'}
-              </Text>
-            </TouchableOpacity>
+            {realPushStatus && (
+              <View style={[styles.statusBox, { marginTop: 10, borderColor: '#EC4899' }]}>
+                <Text style={styles.statusBoxText}>{realPushStatus}</Text>
+              </View>
+            )}
           </View>
-
-
 
           {/* TESTING & QA PLAYGROUND */}
           <View style={styles.playgroundCard}>
             <View style={styles.playgroundHeaderRow}>
-              <Text style={styles.playgroundTitle}>🔬 Notification Verification Playground</Text>
+              <Text style={styles.playgroundTitle}>Notification Verification Playground</Text>
             </View>
             <Text style={styles.playgroundSubtitle}>
               Test how the notification suppression filter ("Kill Gate") acts in real-time. Trigger simulated mock push notifications below:
@@ -298,7 +320,6 @@ const styles = StyleSheet.create({
     marginLeft: 4,
     letterSpacing: 0.3,
   },
-
   playgroundCard: {
     backgroundColor: '#020617',
     borderColor: '#1E293B',
@@ -368,12 +389,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
   },
-  footerMetadata: {
-    fontSize: 11,
-    color: '#475569',
-    textAlign: 'center',
-    marginTop: 20,
-  },
   tokenCard: {
     backgroundColor: '#020617',
     borderColor: '#1E293B',
@@ -405,40 +420,5 @@ const styles = StyleSheet.create({
     color: '#94A3B8',
     lineHeight: 17,
     marginBottom: 12,
-  },
-  tokenInputContainer: {
-    backgroundColor: '#0F172A',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#334155',
-    padding: 10,
-    marginBottom: 8,
-  },
-  tokenText: {
-    color: '#34D399',
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-    fontSize: 11,
-    lineHeight: 15,
-    textAlign: 'left',
-    padding: 0,
-  },
-  copyButton: {
-    backgroundColor: '#065F46',
-    borderColor: '#059669',
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingVertical: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
-  },
-  copyButtonActive: {
-    backgroundColor: '#047857',
-    borderColor: '#10B981',
-  },
-  copyButtonText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
-    fontSize: 13,
   },
 });

@@ -28,6 +28,7 @@
     "@react-native/metro-config": "^0.74.83",
     "@react-native/typescript-config": "^0.74.83",
     "@types/react": "^18.2.79",
+    "firebase-admin": "^13.10.0",
     "typescript": "^5.0.4"
   },
   "engines": {

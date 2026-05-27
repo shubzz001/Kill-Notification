@@ -14,13 +14,11 @@ export interface FCMNotificationPayload {
 }
 
 export const notificationHandler = {
-
   async evaluateIncomingNotification(payload: FCMNotificationPayload): Promise<{
     shouldProcess: boolean;
     reason?: 'KILLED_GLOBAL' | 'MARKETING_DISABLED' | 'TRANSACTIONAL_DISABLED' | 'ALLOWED';
   }> {
     try {
-
       const settings: NotificationSettings = await notificationStorage.getSettings();
 
       if (!settings.isEnabled) {
@@ -43,7 +41,6 @@ export const notificationHandler = {
       return { shouldProcess: true, reason: 'ALLOWED' };
     } catch (error) {
       console.error('[NotificationHandler] Error evaluating incoming notification:', error);
-
       return { shouldProcess: false, reason: 'KILLED_GLOBAL' };
     }
   },

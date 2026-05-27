@@ -24,11 +24,9 @@ export const fetchNotificationSettings = createAsyncThunk(
   'notifications/fetchSettings',
   async (_, { rejectWithValue }) => {
     try {
-
-      const settings = await notificationStorage.getSettings();
-      return settings;
+      return await notificationStorage.getSettings();
     } catch (error: any) {
-      return rejectWithValue(error.message || 'Failed to fetch notification settings');
+      return rejectWithValue(error.message || 'Failed to fetch settings');
     }
   }
 );
@@ -37,14 +35,11 @@ export const updateNotificationSettings = createAsyncThunk(
   'notifications/updateSettings',
   async (newSettings: NotificationSettings, { rejectWithValue }) => {
     try {
-
       const success = await notificationStorage.saveSettings(newSettings);
-      if (!success) {
-        throw new Error('AsyncStorage save operation failed');
-      }
+      if (!success) throw new Error('AsyncStorage save operation failed');
       return newSettings;
     } catch (error: any) {
-      return rejectWithValue(error.message || 'Failed to update notification settings');
+      return rejectWithValue(error.message || 'Failed to update settings');
     }
   }
 );
@@ -53,11 +48,9 @@ export const toggleGlobalNotifications = createAsyncThunk(
   'notifications/toggleGlobal',
   async (isEnabled: boolean, { rejectWithValue }) => {
     try {
-
-      const updatedSettings = await notificationStorage.setGlobalEnabled(isEnabled);
-      return updatedSettings;
+      return await notificationStorage.setGlobalEnabled(isEnabled);
     } catch (error: any) {
-      return rejectWithValue(error.message || 'Failed to toggle global notification status');
+      return rejectWithValue(error.message || 'Failed to toggle global status');
     }
   }
 );
@@ -66,7 +59,6 @@ const notificationSlice = createSlice({
   name: 'notifications',
   initialState,
   reducers: {
-
     setSettingsLocally: (state, action: PayloadAction<NotificationSettings>) => {
       state.settings = action.payload;
     },
@@ -76,7 +68,6 @@ const notificationSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-
       .addCase(fetchNotificationSettings.pending, (state) => {
         state.isLoading = true;
         state.error = null;
@@ -89,7 +80,6 @@ const notificationSlice = createSlice({
         state.isLoading = false;
         state.error = action.payload as string;
       })
-
       .addCase(updateNotificationSettings.pending, (state) => {
         state.isLoading = true;
         state.error = null;
@@ -102,7 +92,6 @@ const notificationSlice = createSlice({
         state.isLoading = false;
         state.error = action.payload as string;
       })
-
       .addCase(toggleGlobalNotifications.pending, (state) => {
         state.isLoading = true;
         state.error = null;

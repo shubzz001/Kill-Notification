@@ -11,12 +11,10 @@ import { NotificationService } from '../services/notificationService';
 export const useNotificationSettings = () => {
   const dispatch = useAppDispatch();
   const [fcmToken, setFcmToken] = useState<string | null>(null);
-
   const { settings, isLoading, error } = useAppSelector((state) => state.notifications);
 
   useEffect(() => {
     dispatch(fetchNotificationSettings());
-
     const loadToken = async () => {
       try {
         const service = NotificationService.getInstance();
@@ -32,9 +30,7 @@ export const useNotificationSettings = () => {
   const handleToggleGlobal = useCallback(
     async (isEnabled: boolean) => {
       try {
-
         if (isEnabled) {
-
           const service = NotificationService.getInstance();
           await service.requestSystemPermissions();
         }
@@ -49,7 +45,6 @@ export const useNotificationSettings = () => {
   const handleUpdateSubSetting = useCallback(
     async (key: keyof Omit<NotificationSettings, 'lastUpdated'>, value: boolean) => {
       try {
-
         const updatedSettings: NotificationSettings = {
           ...settings,
           [key]: value,
@@ -70,6 +65,17 @@ export const useNotificationSettings = () => {
     []
   );
 
+  const triggerRealPush = useCallback(
+    async (title: string, body: string, type: 'marketing' | 'transactional' | 'system') => {
+      const service = NotificationService.getInstance();
+      if (!fcmToken) {
+        return { success: false, message: 'FCM Token is missing or not registered.' };
+      }
+      return await service.sendRealPushNotification(fcmToken, title, body, type);
+    },
+    [fcmToken]
+  );
+
   return {
     settings,
     isLoading,
@@ -77,6 +83,7 @@ export const useNotificationSettings = () => {
     toggleGlobal: handleToggleGlobal,
     updateSubSetting: handleUpdateSubSetting,
     triggerSimulation,
+    triggerRealPush,
     fcmToken,
   };
 };
